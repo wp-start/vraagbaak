@@ -28,7 +28,7 @@
       "Op die vraag heb ik nog geen antwoord. Een medewerker helpt je graag verder.": "Op die vraag heb ik nog geen antwoord. Een medewerker helpt u graag verder.",
       "Ik kan de antwoorden nu even niet laden. Een medewerker helpt je graag.": "Ik kan de antwoorden nu even niet laden. Een medewerker helpt u graag.",
       "Ik verbind je door met een medewerker. Laat je e-mailadres of telefoonnummer achter, dan nemen we contact met je op, ook als je de chat sluit.": "Ik verbind u door met een medewerker. Laat uw e-mailadres of telefoonnummer achter, dan nemen we contact met u op, ook als u de chat sluit.",
-      "Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met je op.": "Er is nu geen medewerker online. Laat uw vraag en uw e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met u op.",
+      "Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we contact met je op.": "Er is nu geen medewerker online. Laat uw vraag en uw e-mailadres of telefoonnummer achter, dan nemen we contact met u op.",
       "Wil je dat we contact met je opnemen? Laat je e-mailadres of telefoonnummer achter.": "Wilt u dat we contact met u opnemen? Laat uw e-mailadres of telefoonnummer achter.",
       "Naam (mag ook alleen je voornaam)": "Naam (alleen uw voornaam mag ook)",
       "Je vraag *": "Uw vraag *",
@@ -36,7 +36,7 @@
       "Dit gesprek bestaat niet meer. Stel je vraag gerust opnieuw.": "Dit gesprek bestaat niet meer. Stel uw vraag gerust opnieuw.",
       "Je bericht kon niet worden verstuurd. Probeer het nog eens.": "Uw bericht kon niet worden verstuurd. Probeer het nog eens.",
       "Wat is je vraag?": "Wat is uw vraag?",
-      "Bedankt! We nemen zo snel mogelijk contact met je op.": "Dank u wel! We nemen zo snel mogelijk contact met u op.",
+      "Bedankt! Je gegevens zijn ontvangen.": "Dank u wel! Uw gegevens zijn ontvangen.",
       "Neem contact met me op": "Neem contact met mij op"
   };
   function T(s) { return (CFG.formal && FORMAL[s]) || s; }
@@ -365,7 +365,7 @@
     clearTransient();
     add('bot', opts.contact ? T('Wil je dat we contact met je opnemen? Laat je e-mailadres of telefoonnummer achter.') : online ?
       T('Ik verbind je door met een medewerker. Laat je e-mailadres of telefoonnummer achter, dan nemen we contact met je op, ook als je de chat sluit.') :
-      T('Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met je op.'));
+      T('Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we contact met je op.'));
 
     var card = el('form', 'wpslc-card');
     card.noValidate = true;
@@ -438,7 +438,7 @@
         state.name = name.value.trim();
         (res.messages || []).forEach(function (m) { state.lastId = Math.max(state.lastId, m.id); });
         add('customer', q.value.trim());
-        if (opts.contact) { add('bot', T('Bedankt! We nemen zo snel mogelijk contact met je op.')); }
+        if (opts.contact) { add('bot', T('Bedankt! Je gegevens zijn ontvangen.')); }
         add('system', res.online ? (CFG.online || 'Een medewerker reageert zo.') : (CFG.offline || 'We antwoorden per e-mail.'));
         setOnline(!!res.online);
         save();

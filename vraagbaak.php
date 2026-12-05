@@ -3,7 +3,7 @@
  * Plugin Name:       Vraagbaak
  * Plugin URI:        https://wp-start.nl/tools/vraagbaak/
  * Description:       Live chat met FAQ-bot op triggerwoorden, doorverbinden naar een medewerker, e-mailmelding en een leerlijst om de bot steeds slimmer te maken.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WP-Start
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPSLC_VERSION', '1.1.0' );
+define( 'WPSLC_VERSION', '1.1.1' );
 define( 'WPSLC_FILE', __FILE__ );
 define( 'WPSLC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPSLC_URL', plugin_dir_url( __FILE__ ) );

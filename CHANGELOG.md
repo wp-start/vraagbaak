@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – 2026-12-05
+
+- The confirmation after a customer leaves their details is now neutral ("Your details have been received"). The response-time promise comes from the site's own setting ("Tekst als niemand online is"), so each site can state its own term, for example "within 24 hours".
+- Fixed hand-off texts no longer promise "as soon as possible".
+
 ## 1.1.0 – 2026-12-05
 
 - **Contact form after an answer:** a FAQ can be set to *show contact form* (FAQ editor → "Na het antwoord"). The customer then leaves an email address or phone number right in the chat, and the team is notified at once. Use it for price, quote and appointment questions.

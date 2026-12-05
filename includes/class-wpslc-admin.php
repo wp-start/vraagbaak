@@ -389,7 +389,7 @@ class WPSLC_Admin {
 					$row( 'bot_name', 'Naam in de chat', 'text', 'Ook gebruikt voor {shop_name} in FAQ-antwoorden.' );
 					$row( 'welcome', 'Welkomstbericht', 'textarea' );
 					$row( 'online_text', 'Tekst als medewerker online is' );
-					$row( 'offline_text', 'Tekst als niemand online is' );
+					$row( 'offline_text', 'Tekst als niemand online is', 'text', 'Verschijnt nadat de klant zijn gegevens heeft achtergelaten. Noem hier uw reactietermijn, bijvoorbeeld: We nemen binnen 24 uur contact met u op.' );
 					$row( 'color', 'Accentkleur', 'color' );
 					$row( 'header_color', 'Kleur kopbalk', 'color' );
 					$row( 'privacy_url', 'Privacy-pagina', 'url' );
