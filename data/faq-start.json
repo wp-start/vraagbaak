@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "source": "Standaard startset voor een webshop. Pas de antwoorden aan op je eigen voorwaarden. Placeholders: {shop_name}, {contact_email}, {privacy_url}, {site_url}.",
+  "faqs": [
+    {
+      "category": "Bestellen en betalen",
+      "question": "Hoe kan ik bestellen?",
+      "answer": "Kies een product, leg het in je winkelwagen en rond je bestelling af via de kassa. Daar vul je je gegevens in en kies je een betaalmethode. Na het afronden ontvang je een bevestiging per e-mail.",
+      "triggers": [
+        "bestellen",
+        "hoe bestel ik",
+        "bestelling plaatsen",
+        "kopen",
+        "afrekenen"
+      ]
+    },
+    {
+      "category": "Bestellen en betalen",
+      "question": "Welke betaalmethoden zijn er?",
+      "answer": "De beschikbare betaalmethoden zie je bij het afrekenen. Kom je er niet uit, mail dan naar {contact_email}.",
+      "triggers": [
+        "betaalmethode",
+        "betaalmethoden",
+        "betalen",
+        "ideal",
+        "paypal",
+        "creditcard",
+        "hoe kan ik betalen"
+      ]
+    },
+    {
+      "category": "Bestellen en betalen",
+      "question": "Moet ik een account aanmaken?",
+      "answer": "Of je als gast kunt bestellen zie je bij het afrekenen. Met een account kun je wel je bestellingen terugzien.",
+      "triggers": [
+        "account",
+        "account aanmaken",
+        "registreren",
+        "als gast bestellen",
+        "inloggen"
+      ]
+    },
+    {
+      "category": "Bestellen en betalen",
+      "question": "Hoe gebruik ik een kortingscode?",
+      "answer": "Vul je kortingscode in de winkelwagen of bij het afrekenen in en klik op toepassen. Werkt de code niet? Controleer de geldigheid en eventuele voorwaarden, of mail ons op {contact_email}.",
+      "triggers": [
+        "kortingscode",
+        "couponcode",
+        "actiecode",
+        "korting",
+        "code werkt niet"
+      ]
+    },
+    {
+      "category": "Bestellen en betalen",
+      "question": "Ik heb geen bevestigingsmail ontvangen",
+      "answer": "Kijk eerst in je spam- of reclamemap. Staat hij daar niet, controleer dan of je e-mailadres goed gespeld was en mail ons op {contact_email}. We zoeken je bestelling dan op.",
+      "triggers": [
+        "geen bevestiging",
+        "bevestigingsmail",
+        "geen mail ontvangen",
+        "orderbevestiging"
+      ]
+    },
+    {
+      "category": "Bestellen en betalen",
+      "question": "Kan ik mijn bestelling nog wijzigen of annuleren?",
+      "answer": "Neem zo snel mogelijk contact op via {contact_email} met je bestelnummer. Zolang de bestelling nog niet is verzonden, kunnen we meestal nog iets aanpassen.",
+      "triggers": [
+        "wijzigen",
+        "annuleren",
+        "bestelling aanpassen",
+        "adres wijzigen",
+        "verkeerd besteld",
+        "cancel"
+      ]
+    },
+    {
+      "category": "Verzending en levering",
+      "question": "Wat zijn de verzendkosten?",
+      "answer": "De verzendkosten zie je in de winkelwagen voordat je betaalt.",
+      "triggers": [
+        "verzendkosten",
+        "verzending",
+        "wat kost verzenden",
+        "gratis verzending",
+        "portokosten"
+      ]
+    },
+    {
+      "category": "Verzending en levering",
+      "question": "Wat is de levertijd?",
+      "answer": "De verwachte levertijd staat bij het product en bij het afrekenen. Zodra je bestelling is verzonden, krijg je een e-mail.",
+      "triggers": [
+        "levertijd",
+        "wanneer wordt het bezorgd",
+        "hoe lang duurt",
+        "hoelang duurt",
+        "bestelling binnen",
+        "bestelling heb",
+        "wanneer komt mijn pakket",
+        "bezorgtijd",
+        "wanneer geleverd"
+      ]
+    },
+    {
+      "category": "Verzending en levering",
+      "question": "Kan ik mijn pakket volgen?",
+      "answer": "Ja, als de vervoerder dat aanbiedt. Je ontvangt de track & trace-link per e-mail zodra je pakket onderweg is.",
+      "triggers": [
+        "track en trace",
+        "track & trace",
+        "pakket volgen",
+        "waar is mijn pakket",
+        "trackingcode",
+        "zending volgen"
+      ]
+    },
+    {
+      "category": "Verzending en levering",
+      "question": "Leveren jullie ook in het buitenland?",
+      "answer": "Naar welke landen we verzenden zie je bij het afrekenen, waar je je land kiest.",
+      "triggers": [
+        "buitenland",
+        "belgie",
+        "duitsland",
+        "internationaal",
+        "verzenden naar",
+        "leveren in"
+      ]
+    },
+    {
+      "category": "Verzending en levering",
+      "question": "Wat gebeurt er als ik niet thuis ben?",
+      "answer": "De vervoerder probeert het meestal bij de buren of bij een afhaalpunt, of komt nog een keer langs. Kijk in de track & trace-mail voor de mogelijkheden.",
+      "triggers": [
+        "niet thuis",
+        "gemiste bezorging",
+        "afhaalpunt",
+        "buren",
+        "pakket niet ontvangen"
+      ]
+    },
+    {
+      "category": "Retourneren en garantie",
+      "question": "Hoe kan ik retourneren?",
+      "answer": "Je kunt een retour aanmelden via {contact_email} met je bestelnummer. Je krijgt dan instructies voor het terugsturen. Lees ook onze retourvoorwaarden.",
+      "triggers": [
+        "retourneren",
+        "retour",
+        "terugsturen",
+        "retouren",
+        "ruilen",
+        "omruilen"
+      ]
+    },
+    {
+      "category": "Retourneren en garantie",
+      "question": "Wat is de bedenktijd?",
+      "answer": "Als consument heb je bij online aankopen binnen de EU wettelijk minimaal 14 dagen bedenktijd, met uitzonderingen voor bijvoorbeeld producten die om hygiënische redenen verzegeld zijn. De precieze voorwaarden staan in onze algemene voorwaarden.",
+      "triggers": [
+        "bedenktijd",
+        "retourtermijn",
+        "14 dagen",
+        "herroepingsrecht",
+        "hoeveel dagen"
+      ]
+    },
+    {
+      "category": "Retourneren en garantie",
+      "question": "Wanneer krijg ik mijn geld terug?",
+      "answer": "Na ontvangst en controle van je retour betalen we het bedrag terug, wettelijk uiterlijk binnen 14 dagen nadat je de retour hebt aangemeld. Het geld gaat terug via dezelfde betaalmethode.",
+      "triggers": [
+        "geld terug",
+        "terugbetaling",
+        "refund",
+        "retourbedrag",
+        "wanneer terugbetaald"
+      ]
+    },
+    {
+      "category": "Retourneren en garantie",
+      "question": "Mijn product is kapot of werkt niet",
+      "answer": "Vervelend! Mail ons op {contact_email} met je bestelnummer, een korte omschrijving en zo mogelijk een foto. We zoeken samen naar een oplossing.",
+      "triggers": [
+        "kapot",
+        "defect",
+        "werkt niet",
+        "beschadigd",
+        "garantie",
+        "doet het niet",
+        "stuk"
+      ]
+    },
+    {
+      "category": "Retourneren en garantie",
+      "question": "Ik heb een verkeerd product ontvangen",
+      "answer": "Excuses daarvoor. Mail ons op {contact_email} met je bestelnummer en een foto van wat je hebt ontvangen, dan lossen we het op.",
+      "triggers": [
+        "verkeerd product",
+        "verkeerde bestelling",
+        "niet wat ik besteld heb",
+        "ontbreekt",
+        "missend"
+      ]
+    },
+    {
+      "category": "Over ons",
+      "question": "Hoe neem ik contact op?",
+      "answer": "Je kunt ons mailen op {contact_email}. Je kunt ook hier in de chat vragen om een medewerker.",
+      "triggers": [
+        "contact",
+        "klantenservice",
+        "e-mailadres",
+        "mailen",
+        "bereiken",
+        "telefoonnummer",
+        "bellen"
+      ]
+    },
+    {
+      "category": "Over ons",
+      "question": "Hoe gaan jullie om met mijn privacy?",
+      "answer": "We gebruiken je gegevens alleen om je bestelling en je vraag af te handelen. Lees er meer over in onze privacyverklaring: {privacy_url}",
+      "triggers": [
+        "privacy",
+        "persoonsgegevens",
+        "avg",
+        "gdpr",
+        "mijn gegevens",
+        "gegevens verwijderen"
+      ]
+    },
+    {
+      "category": "Over ons",
+      "question": "Is {shop_name} een betrouwbare webshop?",
+      "answer": "Onze bedrijfsgegevens, algemene voorwaarden en privacyverklaring staan op de website. Heb je vragen voordat je bestelt? Stel ze gerust hier of via {contact_email}.",
+      "triggers": [
+        "betrouwbaar",
+        "betrouwbare webshop",
+        "echt bedrijf",
+        "oplichting",
+        "keurmerk"
+      ]
+    }
+  ]
+}
