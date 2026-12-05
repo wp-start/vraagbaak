@@ -118,8 +118,11 @@
       var head = el('div', 'wpslc-chead');
       var info = el('div');
       info.appendChild(el('h2', null, c.name || 'Klant'));
-      var mail = el('a', null, c.email); mail.href = 'mailto:' + c.email;
-      info.appendChild(mail);
+      if (c.email) { var mail = el('a', null, c.email); mail.href = 'mailto:' + c.email; info.appendChild(mail); }
+      if (c.phone) {
+        if (c.email) { info.appendChild(el('span', 'wpslc-sub', ' · ')); }
+        var tel = el('a', null, '📞 ' + c.phone); tel.href = 'tel:' + c.phone.replace(/[^0-9+]/g, ''); info.appendChild(tel);
+      }
       info.appendChild(el('span', 'wpslc-sub', '  · gestart ' + c.created));
       if (c.page) {
         var pg = el('a', 'wpslc-sub', ' · pagina'); pg.href = c.page; pg.target = '_blank'; pg.rel = 'noopener';

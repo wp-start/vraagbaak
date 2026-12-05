@@ -59,7 +59,7 @@ $ok( 'beheerder: admin/convs → 200', 200 === $list->get_status() );
 $data  = $list->get_data();
 $convs = isset( $data['convs'] ) ? $data['convs'] : $data;
 $ok( 'er is minstens één gesprek (van smoke.mjs)', is_array( $convs ) && count( $convs ) > 0, is_array( $convs ) ? count( $convs ) . ' gesprekken' : gettype( $convs ) );
-$cid = is_array( $convs ) && $convs ? (int) $convs[0]['id'] : 0;
+$cid = (int) $wpdb->get_var( "SELECT id FROM {$wpdb->prefix}wpslc_conv WHERE email <> '' AND status <> 'closed' ORDER BY id DESC LIMIT 1" ); // gesprek mét e-mailadres (mailtest)
 if ( $cid ) {
 	$one = $rest( 'GET', "admin/conv/$cid" );
 	$ok( 'admin/conv/{id} → 200', 200 === $one->get_status() );
@@ -90,6 +90,15 @@ foreach ( array( 'page_inbox', 'page_learn', 'page_faq', 'page_settings' ) as $p
 		$ok( "beheerpagina $page rendert", false, $e->getMessage() );
 	}
 }
+
+// Telefoonnummer opgeslagen en FAQ-actie.
+$ok( 'telefoonnummer opgeslagen bij gesprek', (bool) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}wpslc_conv WHERE phone <> ''" ) );
+$ok( 'clean_phone weigert te kort nummer', '' === WPSLC_Store::clean_phone( '1234' ) && '' !== WPSLC_Store::clean_phone( '+31 6 1234 5678' ) );
+$fid = WPSLC_Store::save_faq( array( 'question' => 'Rooktest prijs bespreekbaar?', 'answer' => 'Jazeker.', 'triggers' => 'rooktest prijs', 'action' => 'contact' ) );
+$ok( 'FAQ-actie contact opgeslagen', 'contact' === WPSLC_Store::get_faq( $fid )['action'] );
+$fid2 = WPSLC_Store::save_faq( array( 'question' => 'Rooktest foute actie?', 'answer' => 'x', 'triggers' => 'x', 'action' => 'hack' ) );
+$ok( 'onbekende FAQ-actie genegeerd', '' === WPSLC_Store::get_faq( $fid2 )['action'] );
+WPSLC_Store::delete_faq( $fid ); WPSLC_Store::delete_faq( $fid2 );
 
 // Rate limit (filter tijdelijk weg).
 remove_all_filters( 'wpslc_rate_limit_enabled' );

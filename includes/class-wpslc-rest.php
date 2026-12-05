@@ -162,6 +162,7 @@ class WPSLC_Rest {
 				'answer'   => WPSLC_Store::fill_placeholders( $f['answer'] ),
 				'triggers' => WPSLC_Store::clean_triggers( $f['triggers'] ),
 				'link'     => $f['link'],
+				'action'   => $f['action'],
 			);
 		}
 		$r = new WP_REST_Response(
@@ -230,17 +231,21 @@ class WPSLC_Rest {
 
 		$name     = sanitize_text_field( (string) $req->get_param( 'name' ) );
 		$email    = sanitize_email( (string) $req->get_param( 'email' ) );
+		$phone    = WPSLC_Store::clean_phone( (string) $req->get_param( 'phone' ) );
 		$question = sanitize_textarea_field( (string) $req->get_param( 'question' ) );
 		$page     = esc_url_raw( (string) $req->get_param( 'page' ) );
 
 		if ( ! is_email( $email ) ) {
-			return self::nocache( array( 'error' => 'Vul een geldig e-mailadres in, dan kunnen we je antwoorden.' ), 400 );
+			$email = '';
+		}
+		if ( '' === $email && '' === $phone ) {
+			return self::nocache( array( 'error' => 'Vul een geldig e-mailadres of telefoonnummer in.' ), 400 );
 		}
 		if ( mb_strlen( trim( $question ) ) < 2 ) {
-			return self::nocache( array( 'error' => 'Wat is je vraag?' ), 400 );
+			return self::nocache( array( 'error' => 'Vul een vraag in.' ), 400 );
 		}
 
-		$conv = WPSLC_Store::create_conv( $name, $email, $page );
+		$conv = WPSLC_Store::create_conv( $name, $email, $page, $phone );
 
 		// Eerdere chat met de bot meesturen zodat de medewerker context heeft.
 		// De browser stuurt dit mee en kan het vervalsen: alleen echte FAQ-antwoorden worden als "Bot" opgeslagen,
@@ -277,7 +282,7 @@ class WPSLC_Rest {
 
 		WPSLC_Store::notify_team(
 			$conv['id'],
-			'[Live chat] Nieuwe vraag' . ( $name ? ' van ' . $name : '' ) . ': ' . mb_substr( preg_replace( '/\s+/', ' ', $question ), 0, 60 ),
+			( $phone ? '[Live chat] Terugbellen ' . $phone : '[Live chat] Nieuwe vraag' ) . ( $name ? ' – ' . $name : '' ) . ': ' . mb_substr( preg_replace( '/\s+/', ' ', $question ), 0, 60 ),
 			'Een klant wil een medewerker spreken in de live chat. De bot kon deze vraag niet beantwoorden.'
 		);
 
@@ -346,7 +351,7 @@ class WPSLC_Rest {
 						return array(
 							'id'      => (int) $c['id'],
 							'name'    => $c['name'],
-							'email'   => $c['email'],
+							'email'   => $c['email'] ? $c['email'] : $c['phone'],
 							'status'  => $c['status'],
 							'unread'  => (int) $c['unread'],
 							'preview' => mb_substr( (string) $c['last_customer'], 0, 90 ),
@@ -377,7 +382,7 @@ class WPSLC_Rest {
 			if ( 'customer' === $m['sender'] ) {
 				$first = $m['body']; // laatste klantvraag vóór de overdracht = beste kandidaat voor een nieuwe FAQ
 			}
-			if ( 'system' === $m['sender'] ) {
+			if ( 'system' === $m['sender'] && 0 !== strpos( $m['body'], 'Bot (niet gecontroleerd)' ) ) {
 				break;
 			}
 		}
@@ -387,6 +392,7 @@ class WPSLC_Rest {
 					'id'      => (int) $conv['id'],
 					'name'    => $conv['name'],
 					'email'   => $conv['email'],
+					'phone'   => $conv['phone'],
 					'page'    => $conv['page'],
 					'status'  => $conv['status'],
 					'created' => mysql2date( 'j M Y H:i', $conv['created_at'] ),

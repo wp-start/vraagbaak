@@ -6,11 +6,13 @@ No external services, no tracking, no account. Everything runs inside your own W
 
 > The interface is Dutch for now. English translations are on the roadmap.
 
-## What it does (1.0)
+## What it does
 
 - **FAQ bot** that runs in the visitor's browser. Matches trigger words, tolerates plurals, accents and small typos, and asks "Did you mean…?" when unsure. 👍/👎 feedback.
 - **Starter set** of 19 general web-shop questions. Answers use placeholders that are filled in per site: `{shop_name}`, `{contact_email}`, `{privacy_url}`, `{site_url}`. Import your own set as JSON or CSV.
-- **Hand-off to a human:** the customer leaves an email address, your team gets an email with the full conversation, and you chat live from the **Inbox** in wp-admin. Replies can also be emailed to the customer.
+- **Leads straight from the chat:** mark a FAQ (for example "Is the price negotiable?" or "How do I request a quote?") with *show contact form*. After the answer, the customer can leave an email address **or a phone number** right in the chat, and your team is notified immediately.
+- **Formal or informal:** a setting switches all fixed chat texts and the customer email between Dutch "je" and "u".
+- **Hand-off to a human:** the customer leaves an email address or phone number, your team gets an email with the full conversation, and you chat live from the **Inbox** in wp-admin. Replies can also be emailed to the customer.
 - **Learning list:** unanswered questions, 👎 and hand-offs. Link them to an existing answer or turn them into a new FAQ in one click. Inbox replies can become FAQ answers directly.
 - **Stats:** daily counts and the share of questions the bot answered on its own.
 - **Privacy by default:**

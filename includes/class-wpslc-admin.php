@@ -305,6 +305,7 @@ class WPSLC_Admin {
 				'triggers' => '',
 				'category' => '',
 				'link'     => '',
+				'action'   => '',
 				'active'   => 1,
 			);
 			if ( $learn_id && ( $l = WPSLC_Store::learn_get( $learn_id ) ) ) { // phpcs:ignore
@@ -334,6 +335,12 @@ class WPSLC_Admin {
 						<td><input id="c" name="category" class="regular-text" value="<?php echo esc_attr( $f['category'] ); ?>"></td></tr>
 					<tr><th><label for="l">"Lees meer"-link</label></th>
 						<td><input id="l" name="link" type="url" class="large-text" value="<?php echo esc_attr( $f['link'] ); ?>" placeholder="https://…"></td></tr>
+					<tr><th><label for="ac">Na het antwoord</label></th>
+						<td><select id="ac" name="faq_action">
+							<option value="" <?php selected( $f['action'], '' ); ?>>Niets extra</option>
+							<option value="contact" <?php selected( $f['action'], 'contact' ); ?>>Meteen contactformulier tonen (e-mail of telefoon)</option>
+						</select>
+						<p class="description">Handig bij vragen over prijzen, offertes of afspraken: de klant laat direct zijn gegevens achter en u krijgt een melding.</p></td></tr>
 					<tr><th>Actief</th>
 						<td><label><input type="checkbox" name="active" value="1" <?php checked( (int) $f['active'], 1 ); ?>> De bot mag deze vraag gebruiken</label></td></tr>
 				</table>
@@ -378,6 +385,7 @@ class WPSLC_Admin {
 					$row( 'hide_on_checkout', 'Afrekenpagina', 'checkbox', 'Verberg de chat op de checkout' );
 					$row( 'notify_email', 'Meldingen naar', 'email', 'Hier komt een e-mail binnen als een klant een medewerker wil spreken. Wordt niet aan klanten getoond.' );
 					$row( 'contact_email', 'Publiek e-mailadres', 'email', 'Dit adres zien klanten in antwoorden ({contact_email}) en als antwoordadres. Standaard het afzenderadres van WooCommerce of het beheerdersadres; pas het aan als dat geen publiek adres is.' );
+					$row( 'formal', 'Aanspreekvorm', 'checkbox', 'Spreek bezoekers aan met "u" in plaats van "je" (vaste teksten van de chat en de e-mail aan de klant)' );
 					$row( 'bot_name', 'Naam in de chat', 'text', 'Ook gebruikt voor {shop_name} in FAQ-antwoorden.' );
 					$row( 'welcome', 'Welkomstbericht', 'textarea' );
 					$row( 'online_text', 'Tekst als medewerker online is' );
@@ -420,6 +428,7 @@ class WPSLC_Admin {
 				'triggers' => self::post( 'triggers' ),
 				'category' => self::post( 'category' ),
 				'link'     => self::post( 'link' ),
+				'action'   => self::post( 'faq_action' ),
 				'active'   => '' !== self::post( 'active' ),
 			),
 			$id,

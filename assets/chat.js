@@ -14,6 +14,33 @@
   var FAQ_KEY = 'wpslc_faq_v1';
   var MAX_STORED = 60;
 
+  // Vaste teksten in de je-vorm; met de instelling "Aanspreekvorm: u" toont de chat de u-vorm.
+  var FORMAL = {
+      "Typ je vraag…": "Typ uw vraag…",
+      "Je bericht": "Uw bericht",
+      "Heb je hier iets aan?": "Heeft u hier iets aan?",
+      "Bedankt voor je feedback.": "Bedankt voor uw feedback.",
+      "Jammer dat dit je niet verder helpt. Zal ik je doorverbinden met een medewerker?": "Jammer dat dit u niet verder helpt. Zal ik u doorverbinden met een medewerker?",
+      "Hoi! Waar kan ik je mee helpen?": "Goedendag! Waarmee kan ik u helpen?",
+      "Graag gedaan! Kan ik je nog ergens anders mee helpen?": "Graag gedaan! Kan ik u nog ergens anders mee helpen?",
+      "Misschien zoek je ook:": "Misschien zoekt u ook:",
+      "Ik weet niet zeker of ik je goed begrijp. Bedoel je een van deze vragen?": "Ik weet niet zeker of ik u goed begrijp. Bedoelt u een van deze vragen?",
+      "Op die vraag heb ik nog geen antwoord. Een medewerker helpt je graag verder.": "Op die vraag heb ik nog geen antwoord. Een medewerker helpt u graag verder.",
+      "Ik kan de antwoorden nu even niet laden. Een medewerker helpt je graag.": "Ik kan de antwoorden nu even niet laden. Een medewerker helpt u graag.",
+      "Ik verbind je door met een medewerker. Laat je e-mailadres of telefoonnummer achter, dan nemen we contact met je op, ook als je de chat sluit.": "Ik verbind u door met een medewerker. Laat uw e-mailadres of telefoonnummer achter, dan nemen we contact met u op, ook als u de chat sluit.",
+      "Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met je op.": "Er is nu geen medewerker online. Laat uw vraag en uw e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met u op.",
+      "Wil je dat we contact met je opnemen? Laat je e-mailadres of telefoonnummer achter.": "Wilt u dat we contact met u opnemen? Laat uw e-mailadres of telefoonnummer achter.",
+      "Naam (mag ook alleen je voornaam)": "Naam (alleen uw voornaam mag ook)",
+      "Je vraag *": "Uw vraag *",
+      "We gebruiken je gegevens alleen om je vraag te beantwoorden. ": "We gebruiken uw gegevens alleen om uw vraag te beantwoorden. ",
+      "Dit gesprek bestaat niet meer. Stel je vraag gerust opnieuw.": "Dit gesprek bestaat niet meer. Stel uw vraag gerust opnieuw.",
+      "Je bericht kon niet worden verstuurd. Probeer het nog eens.": "Uw bericht kon niet worden verstuurd. Probeer het nog eens.",
+      "Wat is je vraag?": "Wat is uw vraag?",
+      "Bedankt! We nemen zo snel mogelijk contact met je op.": "Dank u wel! We nemen zo snel mogelijk contact met u op.",
+      "Neem contact met me op": "Neem contact met mij op"
+  };
+  function T(s) { return (CFG.formal && FORMAL[s]) || s; }
+
   /* ---------------- opslag ---------------- */
   function load() {
     // Bewaard gesprek vervalt na 24 uur, zodat een volgende gebruiker van hetzelfde apparaat het niet ziet.
@@ -147,8 +174,8 @@
   var input = el('textarea');
   input.rows = 1;
   input.maxLength = 1000;
-  input.placeholder = 'Typ je vraag…';
-  input.setAttribute('aria-label', 'Je bericht');
+  input.placeholder = T('Typ je vraag…');
+  input.setAttribute('aria-label', T('Je bericht'));
   var send = el('button', 'wpslc-send');
   send.type = 'submit';
   send.setAttribute('aria-label', 'Verstuur');
@@ -232,18 +259,22 @@
     event(how === 'picked' ? 'picked' : 'answered', { faq_id: faq.id, text: question });
 
     var fb = el('div', 'wpslc-feedback');
-    fb.appendChild(el('span', null, 'Heb je hier iets aan?'));
+    fb.appendChild(el('span', null, T('Heb je hier iets aan?')));
     var up = el('button', null, '👍'); up.type = 'button'; up.setAttribute('aria-label', 'Ja, dit helpt');
     var down = el('button', null, '👎'); down.type = 'button'; down.setAttribute('aria-label', 'Nee, dit helpt niet');
     fb.appendChild(up); fb.appendChild(down);
     row.appendChild(fb);
     up.addEventListener('click', function () { fb.textContent = 'Fijn, bedankt!'; });
     down.addEventListener('click', function () {
-      fb.textContent = 'Bedankt voor je feedback.';
+      fb.textContent = T('Bedankt voor je feedback.');
       event('unhelpful', { faq_id: faq.id, text: question });
-      add('bot', 'Jammer dat dit je niet verder helpt. Zal ik je doorverbinden met een medewerker?');
+      add('bot', T('Jammer dat dit je niet verder helpt. Zal ik je doorverbinden met een medewerker?'));
       offerHuman(question);
     });
+    // Verkoopvragen (prijs, offerte, afspraak): meteen de mogelijkheid om contactgegevens achter te laten.
+    if (faq.action === 'contact' && !state.token) {
+      showHandoffForm(question, { contact: true });
+    }
   }
 
   function offerHuman(question) {
@@ -272,12 +303,12 @@
     flushUnsure();
     var intent = M.intent(text);
     if (intent === 'greeting') {
-      add('bot', 'Hoi! Waar kan ik je mee helpen?');
+      add('bot', T('Hoi! Waar kan ik je mee helpen?'));
       showPopular();
       return;
     }
     if (intent === 'thanks') {
-      add('bot', 'Graag gedaan! Kan ik je nog ergens anders mee helpen?');
+      add('bot', T('Graag gedaan! Kan ik je nog ergens anders mee helpen?'));
       return;
     }
     if (intent === 'human') {
@@ -291,7 +322,7 @@
       if (r.confident) {
         answer(r.best, text, 'answered');
         if (r.suggestions.length) {
-          var also = el('div', 'wpslc-hint', 'Misschien zoek je ook:');
+          var also = el('div', 'wpslc-hint', T('Misschien zoek je ook:'));
           log.appendChild(also);
           var c = chips(r.suggestions.map(function (f) { return { label: f.question, faq: f }; }), function (it) {
             also.remove();
@@ -304,7 +335,7 @@
       }
       if (r.suggestions.length) {
         pendingUnsure = text;
-        add('bot', 'Ik weet niet zeker of ik je goed begrijp. Bedoel je een van deze vragen?');
+        add('bot', T('Ik weet niet zeker of ik je goed begrijp. Bedoel je een van deze vragen?'));
         var list = r.suggestions.slice(0, 3).map(function (f) { return { label: f.question, faq: f }; });
         list.push({ label: 'Nee, ik wil een medewerker', primary: true });
         chips(list, function (it) {
@@ -320,20 +351,21 @@
         return;
       }
       event('unmatched', { text: text });
-      add('bot', 'Op die vraag heb ik nog geen antwoord. Een medewerker helpt je graag verder.');
+      add('bot', T('Op die vraag heb ik nog geen antwoord. Een medewerker helpt je graag verder.'));
       offerHuman(text);
     }).catch(function () {
-      add('bot', 'Ik kan de antwoorden nu even niet laden. Een medewerker helpt je graag.');
+      add('bot', T('Ik kan de antwoorden nu even niet laden. Een medewerker helpt je graag.'));
       offerHuman(text);
     });
   }
 
   /* ---------------- doorverbinden ---------------- */
-  function showHandoffForm(question) {
+  function showHandoffForm(question, opts) {
+    opts = opts || {};
     clearTransient();
-    add('bot', online ?
-      'Ik verbind je door met een medewerker. Laat je e-mailadres achter, dan kunnen we je ook antwoorden als je de chat sluit.' :
-      'Er is nu geen medewerker online. Laat je vraag en e-mailadres achter, dan antwoorden we je zo snel mogelijk.');
+    add('bot', opts.contact ? T('Wil je dat we contact met je opnemen? Laat je e-mailadres of telefoonnummer achter.') : online ?
+      T('Ik verbind je door met een medewerker. Laat je e-mailadres of telefoonnummer achter, dan nemen we contact met je op, ook als je de chat sluit.') :
+      T('Er is nu geen medewerker online. Laat je vraag en je e-mailadres of telefoonnummer achter, dan nemen we zo snel mogelijk contact met je op.'));
 
     var card = el('form', 'wpslc-card');
     card.noValidate = true;
@@ -344,17 +376,20 @@
       card.appendChild(l);
       return node;
     }
-    var name = field('Naam (mag ook alleen je voornaam)', el('input'));
+    var name = field(T('Naam (mag ook alleen je voornaam)'), el('input'));
     name.autocomplete = 'given-name'; name.maxLength = 100;
-    var email = field('E-mailadres *', el('input'));
-    email.type = 'email'; email.autocomplete = 'email'; email.required = true; email.maxLength = 190;
-    var q = field('Je vraag *', el('textarea'));
-    q.rows = 3; q.maxLength = 2000; q.value = question || '';
+    // Eén veld: e-mailadres óf telefoonnummer, wat de klant het liefst heeft.
+    var email = field('E-mailadres of telefoonnummer *', el('input'));
+    email.type = 'text'; email.autocomplete = 'email'; email.required = true; email.maxLength = 190;
+    var q = field(T('Je vraag *'), el('textarea'));
+    q.rows = opts.contact ? 2 : 3; q.maxLength = 2000; q.value = question || '';
+    // Bij een contactverzoek eerst het belangrijkste veld: e-mail of telefoon.
+    if (opts.contact) { card.insertBefore(email.parentNode, name.parentNode); }
     var hp = el('input'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off';
     hp.className = 'wpslc-hp'; hp.setAttribute('aria-hidden', 'true');
     card.appendChild(hp);
 
-    var note = el('p', 'wpslc-note', 'We gebruiken je gegevens alleen om je vraag te beantwoorden. ');
+    var note = el('p', 'wpslc-note', T('We gebruiken je gegevens alleen om je vraag te beantwoorden. '));
     if (CFG.privacyUrl) {
       var pl = el('a', null, 'Privacy');
       pl.href = CFG.privacyUrl; pl.target = '_blank'; pl.rel = 'noopener';
@@ -363,18 +398,29 @@
     card.appendChild(note);
     var err = el('p', 'wpslc-error'); err.hidden = true; err.setAttribute('role', 'alert');
     card.appendChild(err);
-    var btn = el('button', 'wpslc-btn', 'Verstuur naar medewerker');
+    var btnLabel = opts.contact ? T('Neem contact met me op') : 'Verstuur naar medewerker';
+    var btn = el('button', 'wpslc-btn', btnLabel);
     btn.type = 'submit';
     card.appendChild(btn);
 
     card.addEventListener('submit', function (e) {
       e.preventDefault();
       err.hidden = true;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-        err.textContent = 'Vul een geldig e-mailadres in.'; err.hidden = false; email.focus(); return;
+      var contact = email.value.trim(), mailVal = '', phoneVal = '';
+      if (contact.indexOf('@') > -1) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+          err.textContent = 'Vul een geldig e-mailadres in.'; err.hidden = false; email.focus(); return;
+        }
+        mailVal = contact;
+      } else {
+        var digits = contact.replace(/\D/g, '');
+        if (!/^[+0-9 ()\-.]+$/.test(contact) || digits.length < 8 || digits.length > 15) {
+          err.textContent = 'Vul een geldig e-mailadres of telefoonnummer in.'; err.hidden = false; email.focus(); return;
+        }
+        phoneVal = contact;
       }
       if (q.value.trim().length < 2) {
-        err.textContent = 'Wat is je vraag?'; err.hidden = false; q.focus(); return;
+        err.textContent = T('Wat is je vraag?'); err.hidden = false; q.focus(); return;
       }
       btn.disabled = true; btn.textContent = 'Versturen…';
       var transcript = state.msgs.filter(function (m) { return m.from === 'customer' || m.from === 'bot'; })
@@ -382,7 +428,7 @@
       api('handoff', {
         method: 'POST',
         body: {
-          name: name.value.trim(), email: email.value.trim(), question: q.value.trim(),
+          name: name.value.trim(), email: mailVal, phone: phoneVal, question: q.value.trim(),
           website: hp.value, page: location.href.split('#')[0], transcript: transcript
         }
       }).then(function (res) {
@@ -392,12 +438,13 @@
         state.name = name.value.trim();
         (res.messages || []).forEach(function (m) { state.lastId = Math.max(state.lastId, m.id); });
         add('customer', q.value.trim());
+        if (opts.contact) { add('bot', T('Bedankt! We nemen zo snel mogelijk contact met je op.')); }
         add('system', res.online ? (CFG.online || 'Een medewerker reageert zo.') : (CFG.offline || 'We antwoorden per e-mail.'));
         setOnline(!!res.online);
         save();
         startPolling();
       }).catch(function (x) {
-        btn.disabled = false; btn.textContent = 'Verstuur naar medewerker';
+        btn.disabled = false; btn.textContent = btnLabel;
         err.textContent = x.message && x.message.indexOf('HTTP') !== 0 ? x.message :
           ('Versturen lukte niet.' + (CFG.contactEmail ? ' Mail ons gerust op ' + CFG.contactEmail + '.' : ' Probeer het later opnieuw.'));
         err.hidden = false;
@@ -405,7 +452,7 @@
     });
     log.appendChild(card);
     scrollDown();
-    (email.value ? q : name).focus();
+    (opts.contact ? email : (email.value ? q : name)).focus();
   }
 
   /* ---------------- live gesprek ---------------- */
@@ -413,8 +460,8 @@
     api('conv/' + state.token, { method: 'POST', body: { text: text } }).then(function (r) {
       if (r.id) { state.lastId = Math.max(state.lastId, r.id); save(); }
     }).catch(function (x) {
-      if (x.status === 404) { endLive(); add('bot', 'Dit gesprek bestaat niet meer. Stel je vraag gerust opnieuw.'); }
-      else { add('system', 'Je bericht kon niet worden verstuurd. Probeer het nog eens.'); }
+      if (x.status === 404) { endLive(); add('bot', T('Dit gesprek bestaat niet meer. Stel je vraag gerust opnieuw.')); }
+      else { add('system', T('Je bericht kon niet worden verstuurd. Probeer het nog eens.')); }
     });
   }
 
@@ -472,7 +519,7 @@
       rendered = true;
       state.msgs.forEach(renderMsg);
       if (!state.msgs.length) {
-        add('bot', CFG.welcome || 'Hoi! Waar kan ik je mee helpen?');
+        add('bot', CFG.welcome || T('Hoi! Waar kan ik je mee helpen?'));
         showPopular();
       }
     }

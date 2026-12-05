@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 – 2026-12-05
+
+- **Contact form after an answer:** a FAQ can be set to *show contact form* (FAQ editor → "Na het antwoord"). The customer then leaves an email address or phone number right in the chat, and the team is notified at once. Use it for price, quote and appointment questions.
+- **Phone number as an alternative to email** in every hand-off form (one field: email address or phone number). The phone number is shown in the Inbox (tap to call), in the team email and in the privacy export.
+- **"Aanspreekvorm" setting:** all fixed chat texts and the customer email switch between Dutch "je" and "u".
+- Import and export include the new `action` field.
+- Database upgrade runs automatically (new columns `action` and `phone`).
+
 ## 1.0.0 – 2026-12-05
 
 First public release.

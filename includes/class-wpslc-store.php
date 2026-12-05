@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class WPSLC_Store {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/* ------------------------------------------------------------------ *
 	 * Installatie
@@ -56,6 +56,7 @@ class WPSLC_Store {
 			active tinyint(1) NOT NULL DEFAULT 1,
 			hits int(10) unsigned NOT NULL DEFAULT 0,
 			source varchar(20) NOT NULL DEFAULT 'manual',
+			action varchar(20) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,
 			updated_at datetime NOT NULL,
 			PRIMARY KEY  (id),
@@ -69,6 +70,7 @@ class WPSLC_Store {
 			token char(32) NOT NULL,
 			name varchar(100) NOT NULL DEFAULT '',
 			email varchar(190) NOT NULL DEFAULT '',
+			phone varchar(40) NOT NULL DEFAULT '',
 			page varchar(255) NOT NULL DEFAULT '',
 			status varchar(20) NOT NULL DEFAULT 'open',
 			unread tinyint(1) NOT NULL DEFAULT 1,
@@ -134,6 +136,7 @@ class WPSLC_Store {
 			'retention_days'   => 180,
 			'privacy_url'      => get_privacy_policy_url(),
 			'popular'          => '',
+			'formal'           => 0,
 		);
 	}
 
@@ -184,6 +187,7 @@ class WPSLC_Store {
 			'threshold'        => max( 1, min( 10, (float) ( $in['threshold'] ?? $d['threshold'] ) ) ),
 			'retention_days'   => max( 7, min( 3650, (int) ( $in['retention_days'] ?? $d['retention_days'] ) ) ),
 			'privacy_url'      => esc_url_raw( $in['privacy_url'] ?? '' ),
+			'formal'           => empty( $in['formal'] ) ? 0 : 1,
 			'popular'          => implode( ',', array_filter( array_map( 'absint', explode( ',', (string) ( $in['popular'] ?? '' ) ) ) ) ),
 		);
 		foreach ( $s as $k => $v ) {
@@ -197,6 +201,18 @@ class WPSLC_Store {
 	/* ------------------------------------------------------------------ *
 	 * FAQ
 	 * ------------------------------------------------------------------ */
+
+	/** Wat de chat na een antwoord doet: '' (niets) of 'contact' (meteen contactformulier tonen). */
+	public static function clean_action( $a ) {
+		return in_array( $a, array( 'contact' ), true ) ? $a : '';
+	}
+
+	/** Telefoonnummer opschonen; geeft '' als het geen bruikbaar nummer is (8–15 cijfers). */
+	public static function clean_phone( $p ) {
+		$p = trim( preg_replace( '/[^0-9+()\-. ]/', '', (string) $p ) );
+		$digits = preg_replace( '/\D/', '', $p );
+		return ( strlen( $digits ) >= 8 && strlen( $digits ) <= 15 ) ? mb_substr( $p, 0, 40 ) : '';
+	}
 
 	public static function faq_count() {
 		global $wpdb;
@@ -250,6 +266,7 @@ class WPSLC_Store {
 			'triggers'   => implode( ', ', self::clean_triggers( $f['triggers'] ?? '' ) ),
 			'category'   => sanitize_text_field( $f['category'] ?? '' ),
 			'link'       => esc_url_raw( $f['link'] ?? '' ),
+			'action'     => self::clean_action( $f['action'] ?? '' ),
 			'active'     => isset( $f['active'] ) ? ( $f['active'] ? 1 : 0 ) : 1,
 			'updated_at' => $now,
 		);
@@ -317,6 +334,7 @@ class WPSLC_Store {
 						'triggers' => $r['triggers'] ?? ( $r['t'] ?? '' ),
 						'category' => $r['category'] ?? '',
 						'link'     => $r['link'] ?? '',
+						'action'   => $r['action'] ?? '',
 					);
 				}
 			}
@@ -372,6 +390,7 @@ class WPSLC_Store {
 				'triggers' => self::clean_triggers( $f['triggers'] ),
 				'category' => $f['category'],
 				'link'     => $f['link'],
+				'action'   => $f['action'],
 				'active'   => (int) $f['active'],
 			);
 		}
@@ -485,7 +504,7 @@ class WPSLC_Store {
 	 * Gesprekken
 	 * ------------------------------------------------------------------ */
 
-	public static function create_conv( $name, $email, $page ) {
+	public static function create_conv( $name, $email, $page, $phone = '' ) {
 		global $wpdb;
 		$now   = current_time( 'mysql' );
 		$token = bin2hex( random_bytes( 16 ) );
@@ -495,6 +514,7 @@ class WPSLC_Store {
 				'token'      => $token,
 				'name'       => mb_substr( sanitize_text_field( $name ), 0, 100 ),
 				'email'      => sanitize_email( $email ),
+				'phone'      => self::clean_phone( $phone ),
 				'page'       => mb_substr( esc_url_raw( $page ), 0, 255 ),
 				'status'     => 'open',
 				'unread'     => 1,
@@ -534,7 +554,7 @@ class WPSLC_Store {
 		$w = $status ? $wpdb->prepare( 'WHERE c.status = %s', $status ) : "WHERE c.status <> 'closed'";
 		// phpcs:ignore WordPress.DB.PreparedSQL
 		return $wpdb->get_results(
-			"SELECT c.id, c.name, c.email, c.status, c.unread, c.created_at, c.updated_at,
+			"SELECT c.id, c.name, c.email, c.phone, c.status, c.unread, c.created_at, c.updated_at,
 			 (SELECT body FROM $m WHERE conv_id = c.id AND sender = 'customer' ORDER BY id DESC LIMIT 1) AS last_customer
 			 FROM $c c $w ORDER BY c.unread DESC, c.updated_at DESC LIMIT 200",
 			ARRAY_A
@@ -636,8 +656,9 @@ class WPSLC_Store {
 			return false;
 		}
 		$lines = array( $intro, '' );
-		$lines[] = 'Naam:    ' . ( $conv['name'] ? $conv['name'] : '-' );
-		$lines[] = 'E-mail:  ' . $conv['email'];
+		$lines[] = 'Naam:     ' . ( $conv['name'] ? $conv['name'] : '-' );
+		$lines[] = 'E-mail:   ' . ( $conv['email'] ? $conv['email'] : '-' );
+		$lines[] = 'Telefoon: ' . ( $conv['phone'] ? $conv['phone'] : '-' );
 		if ( $conv['page'] ) {
 			$lines[] = 'Pagina:  ' . $conv['page'];
 		}
@@ -674,10 +695,16 @@ class WPSLC_Store {
 		}
 		$shop = $s['bot_name'];
 		$host = wp_parse_url( home_url(), PHP_URL_HOST );
-		$hi   = 'Hoi,'; // Naam bewust weggelaten: die is niet geverifieerd.
-		$body = $hi . "\n\nJe hebt ons een vraag gesteld via de chat op " . $host . ". Hier is ons antwoord:\n\n"
-			. $reply
-			. "\n\nHeb je nog een vraag? Beantwoord deze e-mail of open de chat opnieuw op de website.\n\nMet vriendelijke groet,\n" . $shop;
+		// Naam bewust weggelaten: die is niet geverifieerd.
+		if ( ! empty( $s['formal'] ) ) {
+			$body = "Beste klant,\n\nU heeft ons een vraag gesteld via de chat op " . $host . ". Hier is ons antwoord:\n\n"
+				. $reply
+				. "\n\nHeeft u nog een vraag? Beantwoord deze e-mail of open de chat opnieuw op de website.\n\nMet vriendelijke groet,\n" . $shop;
+		} else {
+			$body = "Hoi,\n\nJe hebt ons een vraag gesteld via de chat op " . $host . ". Hier is ons antwoord:\n\n"
+				. $reply
+				. "\n\nHeb je nog een vraag? Beantwoord deze e-mail of open de chat opnieuw op de website.\n\nMet vriendelijke groet,\n" . $shop;
+		}
 		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
 		$reply_to = self::contact_email();
 		if ( is_email( $reply_to ) ) {
@@ -736,6 +763,7 @@ class WPSLC_Store {
 			$data = array(
 				array( 'name' => 'Naam', 'value' => $c['name'] ),
 				array( 'name' => 'E-mail', 'value' => $c['email'] ),
+				array( 'name' => 'Telefoon', 'value' => $c['phone'] ),
 				array( 'name' => 'Pagina', 'value' => $c['page'] ),
 				array( 'name' => 'Gestart', 'value' => $c['created_at'] ),
 			);
